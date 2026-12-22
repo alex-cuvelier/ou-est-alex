@@ -1,19 +1,16 @@
 <template>
-    <OeaHeader v-if="route.name === 'addImage'" />
     <RouterView v-slot="{ Component }">
         <!-- No fade when the screen already opens in an iris: the next view must be there at once -->
         <Transition name="page" :mode="isIrisRunning ? undefined : 'out-in'" :css="!isIrisRunning">
             <component :is="Component" />
         </Transition>
     </RouterView>
-    <Toast />
     <OeaInstructionsDialog v-model:visible="instructionsVisible" @update:visible="onInstructionsClose" />
 </template>
 <script setup>
 import { watch, onMounted, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRoute } from 'vue-router';
-import OeaHeader from '@/components/OeaHeader.vue';
 import OeaInstructionsDialog from '@/components/OeaInstructionsDialog.vue';
 
 import { isIrisRunning } from '@/composables/useIris.js';

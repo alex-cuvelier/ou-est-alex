@@ -95,7 +95,6 @@ ou-est-alex/
 │   │   ├── styles/          # Global SCSS styles
 │   │   └── icons/           # SVG icons
 │   ├── components/           # Reusable Vue components
-│   │   ├── OeaHeader.vue          # Editor header
 │   │   ├── OeaPeekTitle.vue       # Home title, Alex hiding behind its letters
 │   │   ├── OeaCloseUp.vue         # Round close-up of Alex, once found
 │   │   ├── OeaQuestGrid.vue       # Photo picker (bottom sheet)
@@ -176,12 +175,13 @@ ou-est-alex/
 ### Method 1: Via Interface
 
 1. Access `/alex` (admin route)
-2. **Step 1:** Drag and drop your image (HEIC support)
-3. **Step 2:** Adjust dimensions if necessary
-4. **Step 3:** Draw the polygon around Alex:
+2. **Photo:** Drag and drop your image (HEIC support)
+3. **Dimensions:** Adjust them if necessary
+4. **Contour:** Draw the polygon around Alex, 3 points at least:
+    - Zoom with the wheel or by pinching, as in the game
     - Click to add points
     - Drag points to move them
-5. **Step 4:** Copy the generated JSON and add it to `src/quests.json`
+5. **Fiche:** Copy the generated JSON to `src/quests.json` and download the image to `public/images/`
 6. Run `npm run thumbs` to generate the thumbnail and the close-up (also done automatically before `npm run build`)
 
 ### Method 2: Manually

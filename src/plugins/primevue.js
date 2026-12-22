@@ -1,25 +1,9 @@
-import 'primeicons/primeicons.css';
-
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
-import Button from 'primevue/button';
 import Drawer from 'primevue/drawer';
-import Dialog from 'primevue/dialog';
-import Card from 'primevue/card';
-import SelectButton from 'primevue/selectbutton';
-import Stepper from 'primevue/stepper';
-import StepList from 'primevue/steplist';
-import StepPanels from 'primevue/steppanels';
-import StepItem from 'primevue/stepitem';
-import Step from 'primevue/step';
-import StepPanel from 'primevue/steppanel';
-import InputText from 'primevue/inputtext';
-import Toast from 'primevue/toast';
 import Tooltip from 'primevue/tooltip';
-
-import ToastService from 'primevue/toastservice';
 
 const Noir = definePreset(Aura, {
     semantic: {
@@ -67,22 +51,6 @@ const Noir = definePreset(Aura, {
             },
         },
     },
-    components: {
-        drawer: {
-            colorScheme: {
-                light: {
-                    background: 'rgba(10, 14, 39, 0.95)',
-                    color: '{zinc.50}',
-                    borderColor: 'transparent',
-                },
-                dark: {
-                    background: 'rgba(10, 14, 39, 0.95)',
-                    color: '{zinc.50}',
-                    borderColor: 'transparent',
-                },
-            },
-        },
-    },
     // Tooltip is a directive: its tokens live under `directives`, not `components`
     directives: {
         // Inverted against the page: ink on light paper, light ink on dark paper.
@@ -116,23 +84,10 @@ const Noir = definePreset(Aura, {
 export default {
     install(app) {
         /* eslint-disable vue/multi-word-component-names, vue/no-reserved-component-names */
-        app.component('Button', Button);
         app.component('Drawer', Drawer);
-        app.component('Dialog', Dialog);
-        app.component('Card', Card);
-        app.component('SelectButton', SelectButton);
-        app.component('Stepper', Stepper);
-        app.component('StepList', StepList);
-        app.component('StepPanels', StepPanels);
-        app.component('StepItem', StepItem);
-        app.component('Step', Step);
-        app.component('StepPanel', StepPanel);
-        app.component('InputText', InputText);
-        app.component('Toast', Toast);
         /* eslint-enable vue/multi-word-component-names, vue/no-reserved-component-names */
 
         app.directive('tooltip', Tooltip);
-        app.use(ToastService);
 
         app.use(PrimeVue, {
             theme: {

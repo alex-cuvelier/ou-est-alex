@@ -285,8 +285,9 @@ export default function useImageZoom(clickCallback, wrapperRef) {
         }
         stopZoom(); // The player takes over
 
-        const img = event.target;
-        const rec = img.getBoundingClientRect();
+        // Measured on the wrapper, as large as the image: the cursor may be on something laid over it
+        const wrapper = wrapperRef.value;
+        const rec = wrapper.getBoundingClientRect();
         // Mouse position relative to image (unscaled coordinates)
         const x = (event.clientX - rec.x) / scale.value;
         const y = (event.clientY - rec.y) / scale.value;
@@ -313,8 +314,8 @@ export default function useImageZoom(clickCallback, wrapperRef) {
 
         // Adjust position to keep zoom centered on mouse cursor
         const m = delta > 0 ? 0.2 : -0.2;
-        pointX.value += -x * m * 2 + img.offsetWidth * m;
-        pointY.value += -y * m * 2 + img.offsetHeight * m;
+        pointX.value += -x * m * 2 + wrapper.offsetWidth * m;
+        pointY.value += -y * m * 2 + wrapper.offsetHeight * m;
         clampPosition(); // Hard clamp (no rubber-band on zoom)
     }
 
