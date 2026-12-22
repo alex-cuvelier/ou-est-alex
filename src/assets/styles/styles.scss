@@ -95,6 +95,99 @@
     }
 }
 
+// The bar of controls at the bottom of the game and of the recap
+.oea-dock {
+    position: absolute;
+    left: 50%;
+    bottom: calc(1rem + var(--safe-bottom));
+    z-index: 2;
+    transform: translateX(-50%);
+    width: min(calc(100% - 1.5rem), 25rem);
+    height: 4.5rem;
+    padding: 0 0.75rem;
+    // Equal gaps between the four buttons
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 2.25rem;
+    background: var(--glass);
+    color: var(--on-glass);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+        inset 0 0 0 1px var(--glass-line),
+        0 16px 36px -14px rgba(8, 8, 10, 0.6);
+
+    svg {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    rect {
+        fill: currentColor;
+    }
+}
+
+// Icon over label
+.oea-dock-tool {
+    width: 5rem;
+    height: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3125rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        transform 150ms var(--ease-out);
+
+    &:not(:disabled):hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    &:not(:disabled):active {
+        transform: scale(0.94);
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+}
+
+.oea-dock-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+
+    img,
+    svg {
+        width: 1.625rem;
+        height: 1.625rem;
+    }
+
+    img {
+        filter: brightness(0) invert(1);
+    }
+}
+
 // A landscape from the game's photos (44, cropped so that Alex is not in it), behind a screen's title
 .oea-landscape {
     background:

@@ -150,17 +150,15 @@ onUnmounted(() => {
     position: relative;
     display: inline-block;
 
-    // The letters' shadow, under all of them but over Alex: they stay readable whatever he wears
+    // The letters' relief, under all of them but over Alex: they stay readable whatever he wears
     &::before {
         content: attr(data-char);
         position: absolute;
         left: 0;
         top: 0;
         z-index: -1;
-        color: transparent;
-        text-shadow:
-            0 0 0.05em rgba(5, 16, 19, 0.65),
-            0 0.02em 0.16em rgba(5, 16, 19, 0.6);
+        color: var(--relief-color);
+        text-shadow: var(--relief);
     }
 }
 

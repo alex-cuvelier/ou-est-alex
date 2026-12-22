@@ -996,46 +996,6 @@ onUnmounted(() => {
 
 // --- Dock ---
 
-.oea-dock {
-    position: absolute;
-    left: 50%;
-    bottom: calc(1rem + var(--safe-bottom));
-    z-index: 2;
-    transform: translateX(-50%);
-    width: min(calc(100% - 1.5rem), 25rem);
-    height: 4.5rem;
-    padding: 0 0.75rem;
-    // Equal gaps between the four buttons
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-radius: 2.25rem;
-    background: var(--glass);
-    color: var(--on-glass);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    box-shadow:
-        inset 0 0 0 1px var(--glass-line),
-        0 16px 36px -14px rgba(8, 8, 10, 0.6);
-
-    svg {
-        width: 1.375rem;
-        height: 1.375rem;
-    }
-
-    path {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    rect {
-        fill: currentColor;
-    }
-}
-
 .oea-dock-btn {
     width: 3rem;
     height: 3rem;
@@ -1063,66 +1023,14 @@ onUnmounted(() => {
     }
 }
 
-// Clue and photo grid: same box, icon over label. The clue stays discreet on purpose
-// (it costs, and the "noob" sound says so); red is kept for Alex.
-.oea-dock-tool {
-    width: 5rem;
-    height: 3.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3125rem;
-    padding: 0;
-    border: 0;
-    border-radius: 1.25rem;
-    background: none;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-    transition:
-        background-color 150ms ease,
-        transform 150ms var(--ease-out);
+// The clue stays discreet on purpose (it costs, and the "noob" sound says so); red is kept for Alex.
+// Stuck for a while without any clue: a slow, discreet halo
+.oea-dock-tool.is-nudging {
+    animation: compassNudge 2.4s ease-in-out infinite;
 
-    &:not(:disabled):hover {
-        background: rgba(255, 255, 255, 0.12);
-    }
-
-    &:not(:disabled):active {
-        transform: scale(0.94);
-    }
-
-    &:disabled {
-        cursor: default;
-    }
-
-    // Stuck for a while without any clue: a slow, discreet halo
-    &.is-nudging {
-        animation: compassNudge 2.4s ease-in-out infinite;
-
-        // Without motion, the halo stays on instead of pulsing
-        @media (prefers-reduced-motion: reduce) {
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
-        }
-    }
-}
-
-.oea-dock-icon {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 1.625rem;
-    height: 1.625rem;
-
-    img,
-    svg {
-        width: 1.625rem;
-        height: 1.625rem;
-    }
-
-    img {
-        filter: brightness(0) invert(1);
+    // Without motion, the halo stays on instead of pulsing
+    @media (prefers-reduced-motion: reduce) {
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
     }
 }
 
@@ -1325,7 +1233,7 @@ onUnmounted(() => {
         margin-left: 0;
     }
 
-    .oea-dock {
+    .oea-stage > .oea-dock {
         left: auto;
         right: max(0.75rem, env(safe-area-inset-right, 0px));
         bottom: 50%;
