@@ -5,22 +5,25 @@
  *   celebrate()   a level complete: two cannons from the bottom corners, in two waves, once the screen is painted
  *   clear()       everything off the screen at once
  *
- * Each head flies, spins and falls under gravity and air drag, then fades out. Its whole
+ * Each head is a sticker of Alex: it shoots up, then rocks its way down slowly under gravity
+ * and air drag, never upside down so that he stays recognizable, and fades out. Its whole
  * path is computed at launch and handed to the browser as a transform/opacity animation,
  * which the GPU plays on its own: nothing runs on the page's thread while the heads fly,
  * so they stay smooth on a phone, and while the photo zooms in.
- * Speeds follow the screen height, so a phone and a desktop get the same show.
+ * Heights follow the screen height and distances its width, so a phone and a desktop get the same show.
  * Nothing is shown when the device asks for reduced motion.
  */
 
 const IMAGES = [1, 2, 3, 4, 5, 6].map((n) => `/images/particules/bravo-${n}.webp`);
 
-const GRAVITY = 1100; // px/s²
-const DRAG = 2.2; // per second: heads fall at GRAVITY / DRAG = 500 px/s at most
+const GRAVITY = 1.26; // screen heights/s²
+const DRAG = 3; // per second: heads fall at GRAVITY / DRAG = 0.42 screen height/s at most
+const HEAD_SIZE = 110; // px, the height of the closest heads
+const HEAD_SHARE = 0.2; // of the short side of the screen at most: on a phone, the heads would pile up
 const POP = 0.26; // s, a head grows past its size when launched, then settles
 const FADE = 0.4; // s, a head fades out at the end of its life
-// s between two keyframes of a path: the browser draws straight lines in between, where
-// a path turns by less than 3°; denser keyframes only cost more to set up at launch
+// s between two keyframes of a path: the browser draws straight lines in between, too short
+// to be seen; denser keyframes only cost more to set up at launch
 const STEP = 1 / 20;
 
 // Loaded with the game, so that the very first find already has its heads
@@ -90,51 +93,48 @@ function clear() {
 // --- Heads ---
 
 /**
- * The flight of a head, as keyframes: centered on (x, y), it spins, sways like a coin
- * turning (never mirrored), pops in at launch and fades out at the end of its life.
- * Seen at a depth: pace scales its speeds and gravity, as a perspective would.
+ * The flight of a head, as keyframes: launched from (x, y) at vy, it ends up reach px aside.
+ * It pops in at launch, rocks and drifts like a falling leaf, and fades out at the end of its life.
  * Ends once faded out or below the screen.
  */
-function flight({ x, y, vx, vy, size, life, pace }, screenHeight) {
-    let rotation = random(-0.5, 0.5);
-    let wobble = random(0, Math.PI * 2);
-    const spin = random(1.5, 5) * (Math.random() < 0.5 ? -1 : 1); // rad/s
-    const wobbleSpeed = random(4, 9); // rad/s
-    const drag = Math.exp(-DRAG * STEP);
+function flight({ x, y, reach, vy, gravity, size, life }, screenHeight) {
+    const tilt = random(-0.2, 0.2); // rad
+    const swing = random(0.2, 0.45); // rad
+    const swingSpeed = random(3, 5.5); // rad/s
+    const phase = random(0, Math.PI * 2);
+    const fallSpeed = gravity / DRAG;
     const keyframes = [];
 
     for (let age = 0; ; age += STEP) {
+        const braked = 1 - Math.exp(-DRAG * age); // 0 at launch, 1 once the air has stopped its momentum
+        const rock = Math.sin(phase + swingSpeed * age);
+        const left = x + (reach + 16 * rock) * braked;
+        const top = y + fallSpeed * age + ((vy - fallSpeed) / DRAG) * braked;
         const pop = age < POP ? 0.3 + 0.7 * easeOutBack(age / POP) : 1;
-        const scaleX = pop * (0.75 + 0.25 * Math.cos(wobble));
         keyframes.push({
-            transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rotation.toFixed(3)}rad) scale(${scaleX.toFixed(3)}, ${pop.toFixed(
+            transform: `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) rotate(${(tilt + swing * rock).toFixed(3)}rad) scale(${pop.toFixed(
                 3,
             )}) translate(-50%, -50%)`,
             opacity: age === 0 ? 0 : Math.max(0, Math.min(1, (life - age) / FADE)),
         });
-        if (age >= life || y - size / 2 > screenHeight) {
+        if (age >= life || top - size / 2 > screenHeight) {
             return keyframes;
         }
-        vx *= drag;
-        vy = vy * drag + GRAVITY * pace * STEP;
-        x += vx * STEP;
-        y += vy * STEP;
-        rotation += spin * STEP;
-        wobble += wobbleSpeed * STEP;
     }
 }
 
 /**
- * A volley of heads: all prepared off the page, added in one go, then started, so that
- * the page is laid out once for the whole volley and not once per head.
+ * A volley of heads, their speed in screen heights/s: all prepared off the page, added in one go,
+ * then started, so that the page is laid out once for the whole volley and not once per head.
  */
 function volley(shots, screenHeight) {
     const stage = getLayer();
+    const headSize = Math.min(HEAD_SIZE, HEAD_SHARE * Math.min(stage.clientWidth, screenHeight));
     const batch = document.createDocumentFragment();
-    const heads = shots.map(({ x, y, angle, speed, delay = 0, life = random(2.4, 3.2) }) => {
+    const heads = shots.map(({ x, y, reach, speed, delay, life }) => {
         const depth = Math.random(); // 0 far away, 1 close: far heads are smaller, slower and behind
-        const pace = 0.6 + 0.4 * depth;
-        const size = 72 * pace; // Height in px, the width follows the image
+        const pace = 0.55 + 0.45 * depth;
+        const size = headSize * pace; // The width follows the image
         const head = document.createElement('img');
         head.src = IMAGES[Math.floor(Math.random() * IMAGES.length)];
         head.alt = '';
@@ -142,7 +142,7 @@ function volley(shots, screenHeight) {
         // Hidden unless animated: before its delay is over (fill backwards), and once landed
         head.style.cssText = `position: absolute; left: 0; top: 0; z-index: ${Math.round(depth * 100)}; height: ${size}px; transform-origin: 0 0; opacity: 0;`;
         batch.appendChild(head);
-        const keyframes = flight({ x, y, vx: Math.cos(angle) * speed * pace, vy: Math.sin(angle) * speed * pace, size, life, pace }, screenHeight);
+        const keyframes = flight({ x, y, reach, vy: -speed * screenHeight * pace, gravity: GRAVITY * screenHeight * pace, size, life }, screenHeight);
         return { head, delay, keyframes };
     });
     stage.appendChild(batch);
@@ -167,12 +167,13 @@ function burst(x, y) {
     if (prefersReducedMotion()) {
         return;
     }
-    const height = getLayer().clientHeight;
+    const { clientWidth: width, clientHeight: height } = getLayer();
     const shots = [];
-    for (let i = 0; i < 32; i++) {
-        // A V, 30° to 75° off the vertical: the heads land aside, not on Alex while the photo zooms in on him
+    for (let i = 0; i < 20; i++) {
+        // To both sides, within the screen: the heads land aside, not on Alex while the photo zooms in on him
         const side = i % 2 ? 1 : -1;
-        shots.push({ x, y, angle: -Math.PI / 2 + side * random(0.55, 1.3), speed: height * random(0.9, 1.6), delay: random(0, 0.08) });
+        const room = Math.max(width / 4, side > 0 ? width - x : x);
+        shots.push({ x, y, reach: side * room * random(0.4, 1), speed: random(1, 2.7), delay: random(0, 0.08), life: random(3, 3.8) });
     }
     volley(shots, height);
 }
@@ -181,16 +182,13 @@ function burst(x, y) {
 function cannons() {
     const { clientWidth: width, clientHeight: height } = getLayer();
     const shots = [];
-    for (let i = 0; i < 16; i++) {
-        // From the vertical, towards the middle: up to 90% of the screen height, the two jets cross
-        const tilt = random(0.25, 0.85);
-        const speed = height * random(2.6, 3.4);
+    for (let i = 0; i < 10; i++) {
+        // Up to the top of the screen, the two jets cross
+        const reach = width * random(0.12, 0.8);
+        const speed = random(2.8, 4.2);
         const delay = random(0, 0.12);
-        const life = random(3, 3.6);
-        shots.push(
-            { x: -10, y: height + 10, angle: -Math.PI / 2 + tilt, speed, delay, life },
-            { x: width + 10, y: height + 10, angle: -Math.PI / 2 - tilt, speed, delay, life },
-        );
+        const life = random(3.4, 4.2);
+        shots.push({ x: -10, y: height + 10, reach, speed, delay, life }, { x: width + 10, y: height + 10, reach: -reach, speed, delay, life });
     }
     volley(shots, height);
 }
