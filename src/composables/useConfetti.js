@@ -34,7 +34,7 @@ if (typeof Image !== 'undefined') {
 }
 
 let layer = null;
-let frame = 0; // requestAnimationFrame of a celebrate() waiting for the recap to be painted
+let frame = 0; // requestAnimationFrame of a volley waiting for the screen to be painted
 const timers = new Set(); // Waves of a celebrate() still to fire
 
 // --- Utilities ---
@@ -162,11 +162,8 @@ function volley(shots, screenHeight) {
 
 // --- Public API ---
 
-/** A find: heads spring up from (x, y), in viewport coordinates */
-function burst(x, y) {
-    if (prefersReducedMotion()) {
-        return;
-    }
+/** The heads of a find */
+function fountain(x, y) {
     const { clientWidth: width, clientHeight: height } = getLayer();
     const shots = [];
     for (let i = 0; i < 20; i++) {
@@ -201,14 +198,25 @@ function after(ms, fire) {
     timers.add(timer);
 }
 
+// A timer set from a frame callback fires once that frame is painted: preparing the heads never holds back what the player sees first
+function afterPaint(fire) {
+    frame = requestAnimationFrame(() => after(0, fire));
+}
+
+/** A find: heads spring up from (x, y), in viewport coordinates, once the zoom on Alex has started */
+function burst(x, y) {
+    if (!prefersReducedMotion()) {
+        afterPaint(() => fountain(x, y));
+    }
+}
+
 /** A level complete: two waves of cannons, each one built only when it fires */
 function celebrate() {
     if (prefersReducedMotion()) {
         return;
     }
-    // A timer set from a frame callback fires once that frame is painted: the recap shows first
-    frame = requestAnimationFrame(() => {
-        after(0, cannons);
+    afterPaint(() => {
+        cannons();
         after(450, cannons);
     });
 }

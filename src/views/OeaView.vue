@@ -1,5 +1,5 @@
 <template>
-    <div class="oea-stage" :class="{ 'oea-stage--end': !isQuest }">
+    <div class="oea-stage" :class="{ 'oea-stage--end': !isQuest, 'oea-stage--found': justFound }">
         <template v-if="isQuest">
             <!-- Blurred thumbnail behind the photo: no black bars, and a placeholder while the photo loads -->
             <div class="oea-backdrop" :style="{ backgroundImage: `url(${thumbUrl(currentQuest)})` }" aria-hidden="true"></div>
@@ -639,6 +639,13 @@ onUnmounted(() => {
         overflow-y: auto;
         background: var(--paper);
         color: var(--ink);
+    }
+
+    // Phones redraw the blur of the glass at every frame while the photo zooms and the heads fly beneath it
+    &--found :is(.oea-pill, .oea-dock) {
+        background: rgba(16, 17, 20, 0.92);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 }
 
