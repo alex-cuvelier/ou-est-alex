@@ -114,30 +114,31 @@ function closeDialog() {
 .oea-instructions-dialog.p-drawer {
     max-height: 90svh;
     border: 0;
-    border-radius: 1.5rem 1.5rem 0 0;
-    background: var(--paper);
+    border-radius: 2rem 2rem 0 0;
+    background: var(--sheet);
     color: var(--ink);
-    box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 -20px 60px -20px rgba(8, 8, 10, 0.6);
 
     .p-drawer-header {
-        padding: 1.25rem 1rem 0;
+        padding: 1.5rem 1.125rem 0.125rem;
     }
 
     .p-drawer-title {
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 800;
+        letter-spacing: -0.035em;
     }
 
     .p-drawer-content {
-        padding: 0 1rem calc(1.25rem + var(--safe-bottom));
+        padding: 0 1.125rem calc(1.25rem + var(--safe-bottom));
     }
 }
 
 .oea-instructions-dialog__subtitle {
     max-width: 60rem;
-    margin: 0 auto 0.875rem;
-    font-size: 0.875rem;
+    margin: 0 auto 1rem;
+    font-size: 1rem;
     color: var(--mid);
 }
 
@@ -165,7 +166,7 @@ function closeDialog() {
     display: block;
     aspect-ratio: 4 / 3;
     margin-bottom: 0.375rem;
-    border-radius: 14px;
+    border-radius: var(--radius-photo);
     overflow: hidden;
     isolation: isolate;
     background: var(--stage);
@@ -184,14 +185,14 @@ function closeDialog() {
 }
 
 .oea-instructions-dialog__label {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.25;
 }
 
 .oea-instructions-dialog__description {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.4;
     color: var(--mid);
 }
@@ -206,7 +207,7 @@ function closeDialog() {
     border-radius: 50%;
     box-shadow:
         0 0 0 1.5px rgba(255, 255, 255, 0.85),
-        0 0 0 100vmax rgba(0, 0, 0, 0.35);
+        0 0 0 100vmax rgba(16, 17, 20, 0.45);
 }
 
 // Same look as the game's clue: red ring, white inner line
@@ -217,7 +218,7 @@ function closeDialog() {
     margin: -2rem 0 0 -2rem;
     border: 3px solid var(--hot);
     border-radius: 50%;
-    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 100vmax rgba(16, 17, 20, 0.45);
 
     &::before {
         content: '';
@@ -275,7 +276,6 @@ function closeDialog() {
         inset 0 0 0 1px var(--glass-line),
         0 2px 0 rgba(0, 0, 0, 0.4);
     color: var(--on-glass);
-    font-family: var(--font-mono);
     font-size: 0.75rem;
 }
 
@@ -307,7 +307,7 @@ function closeDialog() {
         width: 1.25rem;
         height: 1.25rem;
         fill: #fff;
-        stroke: #0f0f12;
+        stroke: #101114;
         stroke-width: 1.4;
         stroke-linejoin: round;
         filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
@@ -362,7 +362,7 @@ function closeDialog() {
         }
 
         .p-drawer-title {
-            font-size: 1.5rem;
+            font-size: 2.25rem;
         }
 
         .p-drawer-content {
@@ -390,7 +390,7 @@ function closeDialog() {
         --pan: 1.5rem;
 
         margin-bottom: 0.625rem;
-        border-radius: var(--radius-card);
+        border-radius: 1.25rem;
     }
 
     .oea-instructions-dialog__label {

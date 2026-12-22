@@ -23,25 +23,54 @@
                     @touchend="onTouchEnd"
                 >
                     <img ref="photo" class="oea-img" :src="currentQuest.url" :alt="$t('quest.photoAlt')" draggable="false" @load="onImageLoad" />
-                    <span v-for="miss in misses" :key="miss.id" class="oea-miss" :style="{ left: miss.x + '%', top: miss.y + '%' }" aria-hidden="true"></span>
                     <span
-                        v-if="isFound && ring"
+                        v-for="miss in misses"
+                        :key="miss.id"
+                        class="oea-miss"
+                        :class="{ 'oea-miss--below': miss.y < 20 }"
+                        :style="{ left: miss.x + '%', top: miss.y + '%' }"
+                        aria-hidden="true"
+                    >
+                        <span v-if="miss.id === misses.at(-1).id" class="oea-miss__no oea-sticker oea-sticker--no">{{ $t('quest.no') }}</span>
+                    </span>
+                    <span
+                        v-if="isFound && ring && !closingRing"
+                        ref="alexRingElement"
                         class="oea-alex-ring"
                         :class="{ 'oea-alex-ring--spotlight': justFound }"
                         :style="{ left: ring.x + '%', top: ring.y + '%', width: ring.width + '%', height: ring.height + '%' }"
                         aria-hidden="true"
                     ></span>
                 </div>
+                <!-- While the photo zooms in: a ring of its own closes on Alex, the photo's one would be stretched with it -->
+                <span v-if="closingRing" ref="alexRingElement" class="oea-closing-ring" :style="closingRing" aria-hidden="true"></span>
             </main>
 
             <div class="oea-top">
-                <div class="oea-top-group">
+                <!-- The level at a glance: one dash per photo, red once Alex is found -->
+                <div class="oea-steps" aria-hidden="true">
+                    <span
+                        v-for="(quest, index) in levelPhotos"
+                        :key="quest.id"
+                        class="oea-steps__step"
+                        :class="['is-' + questsStore.questStatus(quest.id), { 'is-current': index === currentQuestIndex }]"
+                    ></span>
+                </div>
+                <div class="oea-top-row">
                     <RouterLink v-tooltip.bottom="tooltip($t('quest.back'))" class="oea-pill" :to="{ name: 'levelChooser' }">
                         <svg class="oea-pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                         {{ $t('quest.position', { level: $t('difficulty.' + currentDifficultyLevel), index: currentQuestIndex + 1, count: photoCount }) }}
                     </RouterLink>
+                    <span
+                        v-tooltip.bottom="tooltip($t('quest.timerHint'))"
+                        class="oea-pill oea-pill--timer oea-digits"
+                        role="timer"
+                        :aria-label="$t('quest.timer')"
+                    >
+                        {{ formatClock(clock) }}
+                    </span>
                     <button
-                        v-tooltip.bottom="tooltip($t('home.howTo'))"
+                        v-tooltip.left="tooltip($t('home.howTo'))"
                         type="button"
                         class="oea-pill oea-pill--round"
                         :aria-label="$t('header.showInstructions')"
@@ -50,18 +79,17 @@
                         ?
                     </button>
                 </div>
-                <!-- Right edge of the screen: tooltip on the left, a centered one would be squeezed against the edge -->
-                <span v-tooltip.left="tooltip($t('quest.timerHint'))" class="oea-pill oea-mono" role="timer" :aria-label="$t('quest.timer')">
-                    {{ formatClock(clock) }}
-                </span>
             </div>
+
+            <span v-if="justFound" class="oea-yes oea-sticker" aria-hidden="true">{{ $t('quest.yes') }}</span>
 
             <!-- Alex found, just now or earlier in the run: the time on this photo and the way on -->
             <Transition name="oea-found">
                 <div v-if="isFound" class="oea-found" role="status">
+                    <OeaCloseUp :quest="currentQuest" />
                     <div class="oea-found-text">
                         <b>{{ $t(justFound ? 'quest.foundIn' : 'quest.alreadyFound', { time: formatClock(runStat.time) }) }}</b>
-                        <span class="oea-found-details oea-mono">
+                        <span class="oea-found-details">
                             <span v-for="detail in foundDetails" :key="detail">{{ detail }}</span>
                         </span>
                     </div>
@@ -72,7 +100,7 @@
                         :style="{ '--advance-delay': ADVANCE_DELAY + 'ms' }"
                         @click="advance"
                     >
-                        {{ upcomingQuest ? $t('quest.continue') : $t('quest.recap') }}
+                        <span>{{ upcomingQuest ? $t('quest.continue') : $t('quest.recap') }}</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                     </button>
                 </div>
@@ -101,7 +129,7 @@
                 >
                     <span class="oea-dock-icon">
                         <img src="@/assets/icons/compass-solid.svg" alt="" />
-                        <span v-if="totalClues" class="oea-compass-count oea-mono" aria-hidden="true">{{ totalClues }}</span>
+                        <span v-if="totalClues" class="oea-compass-count oea-digits" aria-hidden="true">{{ totalClues }}</span>
                     </span>
                     {{ $t('quest.clue') }}
                 </button>
@@ -134,6 +162,7 @@
 </template>
 
 <script setup>
+import OeaCloseUp from '@/components/OeaCloseUp.vue';
 import OeaEndStats from '@/components/OeaEndStats.vue';
 import OeaQuestGrid from '@/components/OeaQuestGrid.vue';
 
@@ -148,6 +177,7 @@ import { pointInPolygon, toPolygon, getRandomPointInCircle, alexPosition, alexRi
 import { tooltip } from '@/utils/tooltip.js';
 import confetti from '@/composables/useConfetti';
 import useImageZoom from '@/composables/useImageZoom.js';
+import { circleOf, isIrisRunning, openIris } from '@/composables/useIris.js';
 
 import { playOk, playKo, playNoob } from '@/composables/useSounds.js';
 
@@ -165,7 +195,7 @@ const route = useRoute();
 const router = useRouter();
 
 const questsStore = useQuestsStore();
-const { currentDifficultyLevel, currentQuest, upcomingQuest, currentQuestIndex, photoCount, runStats } = storeToRefs(questsStore);
+const { currentDifficultyLevel, currentQuest, upcomingQuest, currentQuestIndex, photoCount, levelPhotos, runStats } = storeToRefs(questsStore);
 const { instructionsVisible } = storeToRefs(useUiStore());
 
 const isQuest = computed(() => currentQuest.value?.type === 'quest');
@@ -214,7 +244,7 @@ const totalClues = computed(() => (runStat.value?.clueCount ?? 0) + visit.value.
 
 // Counts only while the player is actually searching: the photo on screen, nothing over it
 const timerRunning = computed(
-    () => isQuest.value && imageLoaded.value && !isFound.value && !instructionsVisible.value && !gridVisible.value && pageVisible.value,
+    () => isQuest.value && imageLoaded.value && !isFound.value && !instructionsVisible.value && !gridVisible.value && !isIrisRunning.value && pageVisible.value,
 );
 
 let visitMs = 0; // searching time of the visit, up to runningSince
@@ -447,6 +477,7 @@ function checkAlexFound(event) {
 }
 
 let advanceTimeout = null;
+const closingRing = ref(null); // Its place on the screen, while the photo zooms in on Alex
 
 function onAlexFound() {
     previousBest.value = questsStore.bestTime(currentQuest.value.id);
@@ -463,9 +494,20 @@ function onAlexFound() {
     const area = photoArea.value.getBoundingClientRect();
     // The ring kept within 70% of the screen's short side
     const zoom = Math.max(1, Math.min(FOUND_ZOOM, (0.7 * Math.min(area.width, area.height)) / ((ring.value.width / 100) * width)));
-    animateZoomTo((ring.value.x / 100) * width, (ring.value.y / 100) * height, zoom, FOUND_ZOOM_DURATION);
     const wrapper = imageWrapper.value; // Its layout box, the zoom aside
-    confetti.burst(area.left + wrapper.offsetLeft + wrapper.offsetWidth / 2, area.top + wrapper.offsetTop + wrapper.offsetHeight / 2);
+    const center = { x: wrapper.offsetLeft + wrapper.offsetWidth / 2, y: wrapper.offsetTop + wrapper.offsetHeight / 2 };
+    closingRing.value = {
+        left: center.x + 'px',
+        top: center.y + 'px',
+        width: (ring.value.width / 100) * width * zoom + 'px',
+        '--from-x': (ring.value.x / 100 - 0.5) * width + 'px',
+        '--from-y': (ring.value.y / 100 - 0.5) * height + 'px',
+        '--zoom-duration': FOUND_ZOOM_DURATION + 'ms',
+    };
+    animateZoomTo((ring.value.x / 100) * width, (ring.value.y / 100) * height, zoom, FOUND_ZOOM_DURATION).then(() => {
+        closingRing.value = null;
+    });
+    confetti.burst(area.left + center.x, area.top + center.y);
 }
 
 // --- Once found: the card, then the next photo still to search ---
@@ -496,10 +538,15 @@ const foundDetails = computed(() => {
     return parts;
 });
 
-// The next photo still to search, or the recap when there is none left
+const alexRingElement = ref(null);
+
+// The next photo still to search, or the recap when there is none left: it opens from the ring around Alex
 function advance() {
     clearTimeout(advanceTimeout);
-    questsStore.goToNextToSearch();
+    openIris(circleOf(alexRingElement.value ?? photoArea.value), () => {
+        confetti.clear();
+        questsStore.goToNextToSearch();
+    });
 }
 
 // After a find: not while the photo grid or the help is open, the card then waits for a tap
@@ -584,8 +631,11 @@ onUnmounted(() => {
     overflow: hidden;
     background: var(--stage);
     color: var(--on-glass);
+    --focus: #fff;
 
     &--end {
+        --focus: var(--ink);
+
         overflow-y: auto;
         background: var(--paper);
         color: var(--ink);
@@ -597,7 +647,7 @@ onUnmounted(() => {
     inset: -48px;
     background-size: cover;
     background-position: center;
-    filter: blur(32px) saturate(1.2) brightness(0.5);
+    filter: blur(36px) saturate(1.5) brightness(0.72);
     pointer-events: none;
 }
 
@@ -608,10 +658,11 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(4.25rem + var(--safe-top)) 0.75rem calc(5.5rem + var(--safe-bottom));
+    // From one edge of a phone to the other: the photo is as large as it can be
+    padding: calc(5.25rem + var(--safe-top)) 0 calc(6.25rem + var(--safe-bottom));
     overflow: hidden;
 
-    @media (min-width: 900px) {
+    @media (min-width: 720px) {
         padding-inline: 1.5rem;
     }
 }
@@ -621,8 +672,11 @@ onUnmounted(() => {
     flex: 0 0 auto;
     overflow: hidden;
     touch-action: none;
-    border-radius: 6px;
-    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 24px 70px -20px rgba(8, 8, 10, 0.65);
+
+    @media (min-width: 720px) {
+        border-radius: var(--radius-photo);
+    }
 
     .oea-img {
         display: block;
@@ -668,28 +722,28 @@ onUnmounted(() => {
         left: var(--clue-x);
         width: var(--clue-size);
         height: var(--clue-size);
-        border: 3px solid var(--hot);
-        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+        border: 4px solid var(--hot);
+        box-shadow: 0 0 0 100vmax rgba(16, 17, 20, 0.5);
     }
 
     &::before {
         z-index: 1;
-        top: calc(var(--clue-y) + 5px);
-        left: calc(var(--clue-x) + 5px);
-        width: calc(var(--clue-size) - 10px);
-        height: calc(var(--clue-size) - 10px);
-        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        top: calc(var(--clue-y) + 4px);
+        left: calc(var(--clue-x) + 4px);
+        width: calc(var(--clue-size) - 8px);
+        height: calc(var(--clue-size) - 8px);
+        border: 2px solid #fff;
     }
 }
 
-// Wrong click marker: a cross that fades away, same size whatever the zoom
+// Wrong click: a cross where it landed, and « Non ! » just above; same size whatever the zoom
 .oea-miss {
     position: absolute;
     width: 18px;
     height: 18px;
     pointer-events: none;
     transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1)));
-    animation: missFade 2.5s ease-out;
+    animation: missFade 2.5s ease-out both;
 
     &::before,
     &::after {
@@ -697,9 +751,9 @@ onUnmounted(() => {
         position: absolute;
         left: 50%;
         top: 0;
-        width: 2.5px;
+        width: 4px;
         height: 100%;
-        margin-left: -1.25px;
+        margin-left: -2px;
         border-radius: 2px;
         background: #fff;
         box-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
@@ -714,12 +768,45 @@ onUnmounted(() => {
     }
 }
 
+.oea-miss__no {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.5rem);
+    font-size: 1.125rem;
+    transform: translateX(-50%) rotate(-6deg);
+    transform-origin: 50% 160%;
+    animation: missNo 1.1s var(--ease-out) both;
+
+    // Close to the top of the photo, which would cut it
+    .oea-miss--below & {
+        bottom: auto;
+        top: calc(100% + 0.5rem);
+        transform-origin: 50% -60%;
+    }
+}
+
+@keyframes missNo {
+    0% {
+        opacity: 0;
+        scale: 0.6;
+    }
+    14%,
+    76% {
+        opacity: 1;
+        scale: 1;
+    }
+    100% {
+        opacity: 0;
+        scale: 0.94;
+    }
+}
+
 // Alex once found: the ring follows the photo when zoomed, its line stays thin
 .oea-alex-ring {
     position: absolute;
     border: calc(3px / var(--zoom, 1)) solid var(--hot);
     border-radius: 50%;
-    box-shadow: 0 0 0 calc(1.5px / var(--zoom, 1)) rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 calc(2px / var(--zoom, 1)) #fff;
     pointer-events: none;
     transform: translate(-50%, -50%);
     animation: ringIn 400ms var(--ease-out) both;
@@ -729,10 +816,41 @@ onUnmounted(() => {
     }
 
     // Found just now: the rest of the photo dimmed, as under a clue
+    // Takes over from the closing ring, exactly as it stops
     &--spotlight {
+        border-width: calc(7px / var(--zoom, 1));
         box-shadow:
-            0 0 0 calc(1.5px / var(--zoom, 1)) rgba(255, 255, 255, 0.85),
-            0 0 0 100vmax rgba(0, 0, 0, 0.35);
+            0 0 0 calc(3px / var(--zoom, 1)) #fff,
+            0 0 0 100vmax rgba(16, 17, 20, 0.55);
+        animation: none;
+    }
+}
+
+// Same easing as the zoom (useImageZoom.js): it stays on Alex all the way to the middle of the screen
+.oea-closing-ring {
+    position: absolute;
+    aspect-ratio: 1;
+    border: 7px solid var(--hot);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 3px #fff,
+        0 0 0 100vmax rgba(16, 17, 20, 0.55);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation:
+        ringCloses var(--zoom-duration) cubic-bezier(0.25, 1, 0.5, 1) both,
+        ringFade 240ms ease both;
+}
+
+@keyframes ringCloses {
+    from {
+        transform: translate(calc(-50% + var(--from-x)), calc(-50% + var(--from-y))) scale(2.6);
+    }
+}
+
+@keyframes ringFade {
+    from {
+        opacity: 0;
     }
 }
 
@@ -797,7 +915,7 @@ onUnmounted(() => {
     }
 }
 
-// --- Top pills ---
+// --- Top: the level's dashes, then the pills ---
 
 .oea-top {
     position: absolute;
@@ -805,39 +923,75 @@ onUnmounted(() => {
     left: 0;
     right: 0;
     z-index: 2;
+    display: grid;
+    gap: 0.625rem;
+    padding: calc(0.625rem + var(--safe-top)) max(0.75rem, env(safe-area-inset-right, 0px)) 0 max(0.75rem, env(safe-area-inset-left, 0px));
+    pointer-events: none;
+
+    @media (min-width: 720px) {
+        padding-inline: 1.5rem;
+    }
+}
+
+.oea-top-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
-    padding: calc(0.875rem + var(--safe-top)) max(0.75rem, env(safe-area-inset-right, 0px)) 0 max(0.75rem, env(safe-area-inset-left, 0px));
-    pointer-events: none;
 
     > * {
         pointer-events: auto;
     }
 }
 
-.oea-top-group {
+.oea-steps {
     display: flex;
-    gap: 0.4rem;
+    gap: 3px;
+}
+
+.oea-steps__step {
+    flex: 1 1 0;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 1px 3px rgba(16, 17, 20, 0.25);
+    transition: background-color 300ms ease;
+
+    &.is-found {
+        background: var(--hot);
+    }
+
+    &.is-current {
+        background: #fff;
+    }
+
+    &.is-current.is-found {
+        background: var(--hot);
+        box-shadow: 0 0 0 1.5px #fff;
+    }
 }
 
 .oea-pill-icon {
-    width: 0.9rem;
-    height: 0.9rem;
-    margin-left: -0.25rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-left: -0.375rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.6;
+    stroke-width: 2.8;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
+.oea-pill--timer {
+    margin-left: auto;
+    cursor: default;
+}
+
 .oea-pill--round {
-    width: 2.25rem;
+    width: 2.75rem;
     padding: 0;
     justify-content: center;
-    font-weight: 600;
+    font-size: 1.0625rem;
+    font-weight: 700;
 }
 
 // --- Dock ---
@@ -845,28 +999,28 @@ onUnmounted(() => {
 .oea-dock {
     position: absolute;
     left: 50%;
-    bottom: calc(0.875rem + var(--safe-bottom));
+    bottom: calc(1rem + var(--safe-bottom));
     z-index: 2;
     transform: translateX(-50%);
-    width: min(calc(100% - 1.5rem), 20rem);
-    height: 3.75rem;
-    padding: 0 0.625rem;
+    width: min(calc(100% - 1.5rem), 25rem);
+    height: 4.5rem;
+    padding: 0 0.75rem;
     // Equal gaps between the four buttons
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-radius: 1.5rem;
+    border-radius: 2.25rem;
     background: var(--glass);
     color: var(--on-glass);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
     box-shadow:
         inset 0 0 0 1px var(--glass-line),
-        0 12px 32px -12px rgba(0, 0, 0, 0.55);
+        0 16px 36px -14px rgba(8, 8, 10, 0.6);
 
     svg {
-        width: 1.15rem;
-        height: 1.15rem;
+        width: 1.375rem;
+        height: 1.375rem;
     }
 
     path {
@@ -883,13 +1037,13 @@ onUnmounted(() => {
 }
 
 .oea-dock-btn {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 3rem;
+    height: 3rem;
     display: grid;
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.16);
     cursor: pointer;
     transition:
         background-color 150ms ease,
@@ -912,18 +1066,19 @@ onUnmounted(() => {
 // Clue and photo grid: same box, icon over label. The clue stays discreet on purpose
 // (it costs, and the "noob" sound says so); red is kept for Alex.
 .oea-dock-tool {
-    width: 4.5rem;
-    height: 2.75rem;
+    width: 5rem;
+    height: 3.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 0.3125rem;
     padding: 0;
     border: 0;
-    border-radius: 0.75rem;
+    border-radius: 1.25rem;
     background: none;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
     line-height: 1;
     cursor: pointer;
     transition:
@@ -957,13 +1112,13 @@ onUnmounted(() => {
     position: relative;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.625rem;
+    height: 1.625rem;
 
     img,
     svg {
-        width: 1.25rem;
-        height: 1.25rem;
+        width: 1.625rem;
+        height: 1.625rem;
     }
 
     img {
@@ -973,18 +1128,18 @@ onUnmounted(() => {
 
 .oea-compass-count {
     position: absolute;
-    top: -0.45rem;
+    top: -0.375rem;
     right: -0.75rem;
-    min-width: 1.1rem;
-    height: 1.1rem;
-    padding: 0 0.25rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
     display: grid;
     place-items: center;
     border-radius: var(--radius-pill);
     background: var(--on-glass);
     color: var(--stage);
-    font-size: 0.625rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 700;
     line-height: 1;
 }
 
@@ -993,39 +1148,59 @@ onUnmounted(() => {
     opacity: 0.35;
 }
 
-// --- Found card, just above the dock ---
+// --- Found: « Oui ! », then the card just above the dock ---
+
+.oea-yes {
+    position: absolute;
+    left: 50%;
+    top: calc(5.5rem + var(--safe-top));
+    z-index: 2;
+    font-size: clamp(3rem, 15vw, 5.5rem);
+    transform: translateX(-50%) rotate(-7deg);
+    pointer-events: none;
+    animation: yesIn 520ms var(--ease-spring) 120ms both;
+}
+
+@keyframes yesIn {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
 
 .oea-found {
     position: absolute;
     left: 50%;
-    bottom: calc(0.875rem + 3.75rem + 0.5rem + var(--safe-bottom));
+    bottom: calc(1rem + 4.5rem + 0.625rem + var(--safe-bottom));
     z-index: 2;
     transform: translateX(-50%);
-    width: min(calc(100% - 1.5rem), 20rem);
+    width: min(calc(100% - 1.5rem), 25rem);
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
-    border-radius: 1.25rem;
-    background: var(--glass);
-    color: var(--on-glass);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    box-shadow:
-        inset 0 0 0 1px var(--glass-line),
-        0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    padding: 0.625rem 0.625rem 0.625rem 0.75rem;
+    border-radius: 2.25rem;
+    background: #fff;
+    color: #101114;
+    box-shadow: 0 16px 36px -14px rgba(8, 8, 10, 0.6);
+
+    .oea-close-up {
+        flex: 0 0 auto;
+        width: 3.25rem;
+    }
 }
 
 .oea-found-text {
     min-width: 0;
+    flex: 1;
     display: grid;
     gap: 0.125rem;
 
     b {
-        font-size: 0.9375rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
     }
 }
 
@@ -1033,9 +1208,10 @@ onUnmounted(() => {
 .oea-found-details {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 0.4em;
-    font-size: 0.6875rem;
-    opacity: 0.8;
+    column-gap: 0.35em;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #5d6068;
 
     span {
         white-space: nowrap;
@@ -1052,15 +1228,16 @@ onUnmounted(() => {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    height: 2.5rem;
-    padding: 0 0.75rem 0 1rem;
+    height: 3.25rem;
+    padding: 0 0.875rem 0 1.125rem;
     border: 0;
     border-radius: var(--radius-pill);
     overflow: hidden;
-    background: #fff;
-    color: #0f0f12;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    background: #101114;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    --focus: #101114;
     cursor: pointer;
     transition: transform 150ms var(--ease-out);
 
@@ -1068,9 +1245,13 @@ onUnmounted(() => {
         transform: scale(0.96);
     }
 
+    > * {
+        position: relative;
+    }
+
     svg {
-        width: 1rem;
-        height: 1rem;
+        width: 1.125rem;
+        height: 1.125rem;
         fill: none;
         stroke: currentColor;
         stroke-width: 2.4;
@@ -1078,15 +1259,12 @@ onUnmounted(() => {
         stroke-linejoin: round;
     }
 
-    // Just found: the bar runs out when the next photo comes
-    &.is-counting::after {
+    // Just found: the button fills up until the next photo comes
+    &.is-counting::before {
         content: '';
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 3px;
-        background: rgba(15, 15, 18, 0.25);
+        inset: 0;
+        background: rgba(255, 255, 255, 0.22);
         transform-origin: left;
         animation: advanceCountdown var(--advance-delay) linear forwards;
     }
@@ -1094,17 +1272,17 @@ onUnmounted(() => {
 
 @keyframes advanceCountdown {
     from {
-        transform: scaleX(1);
+        transform: scaleX(0);
     }
     to {
-        transform: scaleX(0);
+        transform: scaleX(1);
     }
 }
 
 .oea-found-enter-active {
     transition:
         opacity 200ms ease,
-        transform 200ms var(--ease-out);
+        transform 420ms var(--ease-spring);
 }
 
 .oea-found-leave-active {
@@ -1113,7 +1291,7 @@ onUnmounted(() => {
 
 .oea-found-enter-from {
     opacity: 0;
-    transform: translate(-50%, 0.5rem);
+    transform: translate(-50%, 1rem);
 }
 
 .oea-found-leave-to {
@@ -1127,6 +1305,51 @@ onUnmounted(() => {
     }
     50% {
         box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.2);
+    }
+}
+
+// --- Phone held sideways: the controls on each side, the whole height for the photo ---
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .oea-photo-area {
+        padding: calc(1.75rem + var(--safe-top)) 6rem calc(0.75rem + var(--safe-bottom));
+    }
+
+    .oea-top-row {
+        width: fit-content;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .oea-pill--timer {
+        margin-left: 0;
+    }
+
+    .oea-dock {
+        left: auto;
+        right: max(0.75rem, env(safe-area-inset-right, 0px));
+        bottom: 50%;
+        transform: translateY(50%);
+        width: 4.5rem;
+        height: min(100% - 3.5rem, 19rem);
+        padding: 0.75rem 0;
+        flex-direction: column;
+    }
+
+    .oea-dock-tool {
+        width: 4rem;
+    }
+
+    .oea-found {
+        bottom: calc(0.75rem + var(--safe-bottom));
+    }
+
+    .oea-yes {
+        left: max(1.5rem, env(safe-area-inset-left, 0px));
+        top: auto;
+        bottom: 2.5rem;
+        font-size: 2rem;
+        transform: rotate(-7deg);
     }
 }
 </style>

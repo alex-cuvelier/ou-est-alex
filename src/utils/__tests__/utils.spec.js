@@ -9,6 +9,7 @@ import {
     formatClock,
     formatDuration,
     thumbUrl,
+    closeUpUrl,
     alexPosition,
     alexRing,
 } from '../utils.js';
@@ -311,6 +312,16 @@ describe('thumbUrl', () => {
     it('should return an empty string without url', () => {
         expect(thumbUrl({ type: 'end' })).toBe('');
         expect(thumbUrl(undefined)).toBe('');
+    });
+});
+
+describe('closeUpUrl', () => {
+    it('should point to the webp close-up', () => {
+        expect(closeUpUrl({ url: '/images/12.JPEG' })).toBe('/images/closeups/12.webp');
+    });
+
+    it('should return an empty string without url', () => {
+        expect(closeUpUrl({ type: 'end' })).toBe('');
     });
 });
 

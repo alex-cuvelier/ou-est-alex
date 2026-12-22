@@ -13,9 +13,11 @@
     },
     "home": {
         "title": "Where is Alex?",
-        "progress": "{found} / {total} found · {time} played",
+        "found": "{found}/{total} found",
+        "playTime": "{time} played",
         "fresh": "{total} photos, one Alex",
         "resume": "Resume",
+        "photo": "Photo {index} of {count}",
         "levels": "Levels",
         "howTo": "How to play?",
         "reset": "Reset everything",
@@ -44,7 +46,9 @@
         "newRecord": "new best (was {time})",
         "record": "best {time}",
         "continue": "Next",
-        "recap": "See recap"
+        "recap": "See recap",
+        "yes": "Yes!",
+        "no": "Nope!"
     },
     "grid": {
         "title": "Pick a photo",
@@ -56,7 +60,7 @@
     "end": {
         "done": "{level} · done",
         "inProgress": "{level} · in progress",
-        "found": "{found} / {count} found",
+        "found": "found",
         "statTime": "Time",
         "statClues": "Clues",
         "statNos": "Misses",

@@ -1,21 +1,19 @@
 <template>
-    <Drawer v-model:visible="isVisible" position="bottom" :header="$t('grid.title')" class="oea-grid-drawer" style="height: auto">
-        <ol class="oea-grid">
+    <Drawer v-model:visible="isVisible" position="bottom" :header="$t('grid.title')" class="oea-quest-grid" style="height: auto">
+        <ol class="oea-quest-grid__list">
             <li v-for="tile in tiles" :key="tile.quest.id">
                 <button
                     v-tooltip.top="tooltip($t('grid.tile', { index: tile.index + 1, status: $t('grid.' + tile.status) }))"
                     type="button"
-                    class="oea-grid-tile"
+                    class="oea-quest-grid__tile"
                     :class="['is-' + tile.status, { 'is-current': tile.index === currentQuestIndex }]"
                     :aria-current="tile.index === currentQuestIndex ? 'true' : undefined"
                     :aria-label="$t('grid.tile', { index: tile.index + 1, status: $t('grid.' + tile.status) })"
                     @click="goToQuest(tile.index)"
                 >
-                    <img :src="thumbUrl(tile.quest)" alt="" loading="lazy" />
-                    <span class="oea-grid-num oea-mono">{{ tile.index + 1 }}</span>
-                    <span v-if="tile.status === 'found'" class="oea-grid-badge" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                    </span>
+                    <img class="oea-quest-grid__photo" :src="thumbUrl(tile.quest)" alt="" loading="lazy" />
+                    <span class="oea-quest-grid__number oea-digits">{{ tile.index + 1 }}</span>
+                    <OeaCloseUp v-if="tile.status === 'found'" :quest="tile.quest" />
                 </button>
             </li>
         </ol>
@@ -25,6 +23,7 @@
 <script setup>
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
+import OeaCloseUp from '@/components/OeaCloseUp.vue';
 import { useQuestsStore } from '@/stores/questsStore.js';
 import { thumbUrl } from '@/utils/utils.js';
 import { tooltip } from '@/utils/tooltip.js';
@@ -56,114 +55,110 @@ function goToQuest(index) {
 </script>
 
 <style lang="scss">
-.oea-grid-drawer.p-drawer {
-    max-height: 80svh;
+.oea-quest-grid.p-drawer {
+    max-height: 82svh;
     border: 0;
-    border-radius: 1.5rem 1.5rem 0 0;
-    background: var(--paper);
+    border-radius: 2rem 2rem 0 0;
+    background: var(--sheet);
     color: var(--ink);
-    box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 -20px 60px -20px rgba(8, 8, 10, 0.6);
 
     .p-drawer-header {
-        padding: 1.25rem 1rem 0.75rem;
+        width: 100%;
+        max-width: 62rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.125rem 0.75rem;
     }
 
     .p-drawer-title {
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 800;
+        letter-spacing: -0.035em;
     }
 
     .p-drawer-content {
-        padding: 0 1rem calc(1rem + var(--safe-bottom));
+        padding: 0 1.125rem calc(1.5rem + var(--safe-bottom));
     }
 }
 
-.oea-grid {
-    max-width: 60rem;
+.oea-quest-grid__list {
+    max-width: 59.75rem;
     margin: 0 auto;
     // Room for the current tile outline: the drawer content scrolls and would clip it
-    padding: 0.375rem 0 0;
+    padding: 0.375rem 0.25rem 0.25rem;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
-    gap: 0.375rem;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.625rem;
 
     @media (min-width: 720px) {
-        grid-template-columns: repeat(auto-fill, 7.5rem);
-        justify-content: center;
+        grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+        gap: 0.875rem;
     }
 }
 
-.oea-grid-tile {
+.oea-quest-grid__tile {
     position: relative;
     display: block;
     width: 100%;
     aspect-ratio: 1;
     padding: 0;
     border: 0;
-    border-radius: 10px;
-    overflow: hidden;
+    border-radius: var(--radius-photo);
     background: var(--hair);
     cursor: pointer;
     transition: transform 150ms var(--ease-out);
 
     &:active {
-        transform: scale(0.97);
+        transform: scale(0.96);
     }
 
-    img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 200ms var(--ease-out);
-    }
-
-    &:hover img {
-        transform: scale(1.04);
-    }
-
-    &.is-missed img {
-        filter: grayscale(1) brightness(0.75);
+    &.is-missed .oea-quest-grid__photo {
+        filter: grayscale(1) brightness(0.8);
     }
 
     &.is-current {
-        outline: 2.5px solid var(--hot);
+        outline: 3.5px solid var(--ink);
         outline-offset: 2px;
+    }
+
+    // His face in the corner: this one is done
+    .oea-close-up {
+        position: absolute;
+        right: 0.3125rem;
+        bottom: 0.3125rem;
+        width: 52%;
+        max-width: 4rem;
     }
 }
 
-.oea-grid-num {
-    position: absolute;
-    left: 6px;
-    bottom: 6px;
-    padding: 1px 5px;
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 0.6875rem;
+.oea-quest-grid__photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
 }
 
-.oea-grid-badge {
+.oea-quest-grid__number {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 1.25rem;
-    height: 1.25rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--hot);
+    left: 0.375rem;
+    top: 0.375rem;
+    min-width: 1.5rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-pill);
+    background: rgba(16, 17, 20, 0.72);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+}
 
-    svg {
-        width: 0.8rem;
-        height: 0.8rem;
-        fill: none;
-        stroke: #fff;
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+@media (hover: hover) and (pointer: fine) {
+    .oea-quest-grid__tile:hover {
+        transform: scale(1.03);
     }
 }
 </style>

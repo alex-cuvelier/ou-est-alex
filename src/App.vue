@@ -1,7 +1,8 @@
 <template>
     <OeaHeader v-if="route.name === 'addImage'" />
     <RouterView v-slot="{ Component }">
-        <Transition name="page" mode="out-in">
+        <!-- No fade when the screen already opens in an iris: the next view must be there at once -->
+        <Transition name="page" :mode="isIrisRunning ? undefined : 'out-in'" :css="!isIrisRunning">
             <component :is="Component" />
         </Transition>
     </RouterView>
@@ -15,6 +16,7 @@ import { useRoute } from 'vue-router';
 import OeaHeader from '@/components/OeaHeader.vue';
 import OeaInstructionsDialog from '@/components/OeaInstructionsDialog.vue';
 
+import { isIrisRunning } from '@/composables/useIris.js';
 import { useQuestsStore } from '@/stores/questsStore.js';
 import { useUiStore } from '@/stores/uiStore.js';
 

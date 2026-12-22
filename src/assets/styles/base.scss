@@ -35,9 +35,10 @@ h3,
 h4,
 h5,
 h6 {
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
     text-wrap: balance;
 }
 
@@ -47,12 +48,12 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid var(--hot);
+    outline: 3px solid var(--focus, var(--ink));
     outline-offset: 3px;
 }
 
-.oea-mono {
-    font-family: var(--font-mono);
+// Digits of equal width: a running clock does not shake
+.oea-digits {
     font-variant-numeric: tabular-nums;
 }
 

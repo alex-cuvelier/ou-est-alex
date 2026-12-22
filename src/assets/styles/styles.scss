@@ -1,6 +1,7 @@
 @use 'theme.scss';
 @use 'animations.scss';
 @use 'base.scss';
+@use 'iris.scss';
 
 #app {
     display: flex;
@@ -18,7 +19,7 @@
 
 // PrimeVue tooltips (v-tooltip): colors come from the preset, size from here
 .p-tooltip .p-tooltip-text {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.35;
     text-align: center;
@@ -28,20 +29,20 @@
 .oea-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 2.25rem;
-    padding: 0 0.9rem;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 1.125rem;
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--glass);
     color: var(--on-glass);
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: 0.9375rem;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
     box-shadow: inset 0 0 0 1px var(--glass-line);
     transition:
         background-color 150ms ease,
@@ -53,41 +54,73 @@
 
     // The timer is a pill too, but not a button
     &:is(a, button):active {
-        transform: scale(0.97);
+        transform: scale(0.96);
     }
 }
 
-// Shared buttons on paper (home, recap, dialogs)
+// Shared buttons (home, recap, dialogs)
 .oea-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--ink);
     color: var(--on-ink);
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 650;
+    text-align: center;
     text-decoration: none;
     cursor: pointer;
     transition:
-        transform 150ms var(--ease-out),
-        opacity 150ms ease;
+        background-color 150ms ease,
+        transform 150ms var(--ease-out);
 
     &:active {
         transform: scale(0.97);
     }
 
     &--ghost {
-        background: transparent;
+        background: var(--surface-1);
         color: var(--ink);
-        box-shadow: inset 0 0 0 1.5px var(--hair);
+    }
 
-        &:hover {
-            box-shadow: inset 0 0 0 1.5px var(--mid);
-        }
+    &--small {
+        min-height: 2.75rem;
+        padding: 0 1.125rem;
+        font-size: 0.9375rem;
+    }
+}
+
+// A landscape from the game's photos (44, cropped so that Alex is not in it), behind a screen's title
+.oea-landscape {
+    background:
+        linear-gradient(var(--landscape-tint), var(--landscape-tint)),
+        url('/images/landscape.webp') 40% 60% / cover #2f4a48;
+}
+
+// What the game says out loud, stuck on the screen: « Oui ! », « Non ! »
+.oea-sticker {
+    display: inline-block;
+    padding: 0.32em 0.6em 0.38em;
+    border-radius: 0.6em;
+    background: var(--hot);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow:
+        0 0 0 0.09em #fff,
+        0 0.3em 0.8em rgba(16, 17, 20, 0.35);
+
+    &--no {
+        background: #fff;
+        color: #101114;
+        box-shadow: 0 0.3em 0.8em rgba(16, 17, 20, 0.35);
     }
 }

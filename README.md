@@ -58,7 +58,7 @@ npm run dev
 | ----------------------- | ----------------------------------------- |
 | `npm run dev`           | Starts development server on port 8080    |
 | `npm run dev-host`      | Starts server accessible on local network |
-| `npm run thumbs`        | Generates the WebP thumbnails             |
+| `npm run thumbs`        | Generates the thumbnails and close-ups    |
 | `npm run build`         | Creates production build in `/dist`       |
 | `npm run preview`       | Previews production build                 |
 | `npm test`              | Runs unit tests with Vitest               |
@@ -96,11 +96,14 @@ ou-est-alex/
 │   │   └── icons/           # SVG icons
 │   ├── components/           # Reusable Vue components
 │   │   ├── OeaHeader.vue          # Editor header
+│   │   ├── OeaPeekTitle.vue       # Home title, Alex hiding behind its letters
+│   │   ├── OeaCloseUp.vue         # Round close-up of Alex, once found
 │   │   ├── OeaQuestGrid.vue       # Photo picker (bottom sheet)
 │   │   └── OeaEndStats.vue        # End-of-level recap
 │   ├── composables/          # Reusable logic (Composition API)
 │   │   ├── useConfetti.js
 │   │   ├── useImageZoom.js
+│   │   ├── useIris.js             # Next screen opening in a circle
 │   │   └── useSounds.js
 │   ├── locales/              # Translation files
 │   │   ├── fr.json
@@ -179,7 +182,7 @@ ou-est-alex/
     - Click to add points
     - Drag points to move them
 5. **Step 4:** Copy the generated JSON and add it to `src/quests.json`
-6. Run `npm run thumbs` to generate the thumbnail (also done automatically before `npm run build`)
+6. Run `npm run thumbs` to generate the thumbnail and the close-up (also done automatically before `npm run build`)
 
 ### Method 2: Manually
 

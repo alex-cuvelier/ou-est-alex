@@ -1,38 +1,48 @@
 // ============================================
-// PLEIN CADRE - thème du jeu
-// La photo est la seule couleur : papier, encre, et un rouge pour « trouvé ».
+// THÈME DU JEU
+// Du blanc et de l'encre : la couleur vient des photos, et le rouge est réservé à « Alex trouvé ».
 // ============================================
 
 :root {
-    --paper: #fafaf7;
-    --surface-1: #ffffff;
-    --ink: #0f0f12;
-    --on-ink: #fafaf7;
-    --mid: #6b6b72;
-    --hair: #e5e5e0;
-    --hot: #ff4d2e;
-    --glass: rgba(16, 16, 20, 0.58);
-    --glass-strong: rgba(16, 16, 20, 0.78);
-    --glass-line: rgba(255, 255, 255, 0.14);
+    --paper: #ffffff;
+    --surface-1: #f0f1f4; // Cards and buttons on the page
+    --sheet: #ffffff; // Bottom sheets over the game
+    --track: #e3e5ea; // What is left of a progress ring
+    --landscape-tint: rgba(6, 20, 24, 0.3);
+    --ink: #101114;
+    --on-ink: #ffffff;
+    --mid: #5d6068;
+    --hair: rgba(16, 17, 20, 0.12);
+    --hot: #ff4326;
+    --glass: rgba(16, 17, 20, 0.6);
+    --glass-strong: rgba(16, 17, 20, 0.8);
+    --glass-line: rgba(255, 255, 255, 0.16);
     --on-glass: #ffffff;
-    --stage: #0b0b0d;
+    --stage: #0d0e11;
 
     --font-ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --font-display: 'Unbounded Variable', 'Arial Black', system-ui, sans-serif;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+    --ease-spring: linear(0, 0.3 8%, 0.77 18%, 1.05 27%, 1.13 35%, 1.11 43%, 1.02 57%, 0.99 68%, 0.99 80%, 1);
     --radius-pill: 999px;
-    --radius-card: 18px;
+    --radius-card: 28px;
+    --radius-photo: 16px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 
     @media (prefers-color-scheme: dark) {
-        --paper: #111114;
-        --surface-1: #1b1b20;
-        --ink: #f3f3ef;
-        --on-ink: #111114;
-        --mid: #a0a0a8;
-        --hair: #2b2b32;
+        --paper: #141416;
+        --surface-1: #26262a;
+        --sheet: #1e1e22;
+        --track: #34343a;
+        --landscape-tint: rgba(6, 14, 18, 0.5);
+        --ink: #f7f7f5;
+        --on-ink: #141416;
+        --mid: #a9a9b0;
+        --hair: rgba(255, 255, 255, 0.14);
+        --hot: #ff5338;
     }
 }
 

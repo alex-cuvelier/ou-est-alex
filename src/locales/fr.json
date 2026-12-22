@@ -13,9 +13,11 @@
     },
     "home": {
         "title": "Où est Alex ?",
-        "progress": "{found} / {total} trouvées · {time} de jeu",
+        "found": "{found}/{total} trouvées",
+        "playTime": "{time} de jeu",
         "fresh": "{total} photos, un seul Alex",
         "resume": "Reprendre",
+        "photo": "Photo {index} sur {count}",
         "levels": "Niveaux",
         "howTo": "Comment jouer ?",
         "reset": "Tout réinitialiser",
@@ -44,7 +46,9 @@
         "newRecord": "record battu (avant {time})",
         "record": "record {time}",
         "continue": "Suivante",
-        "recap": "Voir le récap"
+        "recap": "Voir le récap",
+        "yes": "Oui !",
+        "no": "Non !"
     },
     "grid": {
         "title": "Choisir une photo",
@@ -56,7 +60,7 @@
     "end": {
         "done": "{level} · terminé",
         "inProgress": "{level} · en cours",
-        "found": "{found} / {count} trouvées",
+        "found": "trouvées",
         "statTime": "Temps",
         "statClues": "Indices",
         "statNos": "Non",

@@ -1,0 +1,48 @@
+// ============================================
+// IRIS - the next screen opens in a circle, as at the end of an old cartoon (useIris.js)
+// Only the new screen has a name: it is laid over the previous one, left as it was.
+// ============================================
+
+:root.has-iris {
+    #app {
+        view-transition-name: oea-screen;
+    }
+
+    &::view-transition-old(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    &::view-transition-new(root) {
+        display: none;
+    }
+
+    // The red rim: a circle a bit wider than the screen it carries
+    &::view-transition-group(oea-screen) {
+        background: var(--hot);
+        animation: irisRim 720ms var(--ease-in-out) both;
+    }
+
+    &::view-transition-new(oea-screen) {
+        mix-blend-mode: normal;
+        animation: irisScreen 720ms var(--ease-in-out) both;
+    }
+}
+
+@keyframes irisRim {
+    from {
+        clip-path: circle(var(--iris-from) at var(--iris-x) var(--iris-y));
+    }
+    to {
+        clip-path: circle(calc(var(--iris-to) + 120px) at var(--iris-x) var(--iris-y));
+    }
+}
+
+@keyframes irisScreen {
+    from {
+        clip-path: circle(max(0px, var(--iris-from) - 6px) at var(--iris-x) var(--iris-y));
+    }
+    to {
+        clip-path: circle(var(--iris-to) at var(--iris-x) var(--iris-y));
+    }
+}
